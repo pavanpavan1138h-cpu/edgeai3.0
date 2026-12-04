@@ -1,0 +1,57 @@
+# Phase 1 Progress Tracker
+
+Checklist for all six Phase 1 stages. Each stage tracks **Implementation**, **Execution**, **Verification**, **Documentation**, and **Understanding** separately.
+
+---
+
+## Stage 0: Environment Setup
+- [x] **Implementation:** Located project directory, verified all original files untouched, verified Team 3 (`Phoenix`) in `TEAMS.csv`, created `.venv` with Python 3.11.15, installed required packages, registered Jupyter kernel, checked Arduino IDE & ESP32 3.x package, and created `docs/` structure. *(Kernel & verification finalized at end of Stage 0).*
+- [x] **Execution:** Executed Python/pip/venv checks, package installation, kernel registration, and hardware readiness checks; logged in `03_EXECUTION_LOG.md`.
+- [x] **Verification:** Verified Python version (3.10–3.12), package imports/versions, `.venv` isolation, Jupyter kernel availability, and unmodified original files.
+- [x] **Documentation:** Created `00_PROJECT_OVERVIEW.md`, `01_ENVIRONMENT_AND_SETUP.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
+- [x] **Understanding:** Understood the end-to-end architecture (`team_motion.py` → `doorbell_gesture.ipynb` → `export_model.py` → `model.h` → `doorbell_gesture.ino` / `mlp.h` → `run_on_board.py`), the `demo` model role, and hardware configuration requirements.
+
+---
+
+## Stage 1: Task 1 – Sensor Data
+- [x] **Implementation:** Set `TEAM = 3` in `doorbell_gesture.ipynb`, added explanatory comments to Cell 3, and added Cell 4 for dataset shape, class balance, channel range, and saturation inspection.
+- [x] **Execution:** Executed Cells 0–4 in a fresh `edge_ai_assignment3_4` kernel (`Python 3.11 (.venv - Edge AI A3&4)`), generating `gestures.png` and saving notebook outputs.
+- [x] **Verification:** Confirmed `(600, 100, 6)` train and `(120, 100, 6)` test `int16` arrays, balanced `100`/`20` per-class counts, `0` saturated samples, and visually inspected `gestures.png`.
+- [x] **Documentation:** Updated `00_PROJECT_OVERVIEW.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, `PHASE1_PROGRESS.md`, and created `05_TASK1_SENSOR_DATA_ANALYSIS.md`.
+- [x] **Understanding:** Explained physical signatures of `idle`, `wave`, `circle`, `shake`, `knock`, and `tilt` in `ax/ay/az` (`g`) and `gx/gy/gz` (`deg/s`), and why gravity keeps accelerometer readings non-zero during `idle`.
+
+---
+
+## Stage 2: Task 2 – Float Model
+- [x] **Implementation:** Preserved exact `MLP` (`600 → 64 → 32 → 6`), per-channel `MU`/`SD` normalisation, and `train(epochs=60, lr=1e-3, seed=3)` in Cell 7; added Cell 8 for layer-wise parameter verification, train/test loss & accuracy, and confusion matrix (`task2_float_cm.png`).
+- [x] **Execution:** Restarted fresh `edge_ai_assignment3_4` kernel and executed Cells 0–8 in `4.36 s`, saving outputs to `doorbell_gesture.ipynb`.
+- [x] **Verification:** Confirmed `40,742` parameters (`162,968` bytes `float32`), train acc `1.0000` (loss `0.0042`), test acc `FLOAT_ACC = 0.900` (`108/120`, loss `0.4069`), and visually verified `task2_float_cm.png`.
+- [x] **Documentation:** Created `06_TASK2_FLOAT_MODEL.md` and updated `00_PROJECT_OVERVIEW.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
+- [x] **Understanding:** Explained per-channel training-only normalisation, layer-wise parameter calculations, and why `shake`/`knock` account for all 12 test misclassifications in the flattened MLP.
+
+---
+
+## Stage 3: Task 3 – Quantiser (TODOs 1–3)
+- [x] **Implementation:** Implemented `quantise_tensor` (TODO 1), `calibrate` (TODO 2a), `quantise` (TODO 2b), and `int_forward` (TODO 3) in `doorbell_gesture.ipynb`, plus Cell 18 detailed validation.
+- [x] **Execution:** Executed Cells 0–18 in a fresh `edge_ai_assignment3_4` kernel in `4.36 s`.
+- [x] **Verification:** All check-cell assertions passed (`Wq` `int8`, `bq` `int32`, 2-bit `[-1, 0, 1]`, hidden activations `[0, 126]`/`[0, 112]`, `s8` `(120, 6)` finite); `PTQ8 = 0.900` matches `FLOAT_ACC = 0.900` with `99.2%` (`119/120`) agreement.
+- [x] **Documentation:** Created `07_TASK3_QUANTISER.md` and updated `00_PROJECT_OVERVIEW.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
+- [x] **Understanding:** Documented symmetric per-tensor scaling, zero point `0`, `int32` bias units (`in_scale * w_scale`), `float32` requantisation multipliers, and correspondence with `doorbell_gesture/mlp.h`.
+
+---
+
+## Stage 4: Task 4 – PTQ Experiments
+- [x] **Implementation:** Preserved Cell 21 PTQ sweep (`BITS = [8, 6, 4, 3, 2]`) and added Cell 22 for range/dtype validation, prediction agreement, per-class accuracy, storage calculations, and comparison plots.
+- [x] **Execution:** Executed Cells 0–22 in a fresh `edge_ai_assignment3_4` kernel in `4.45 s`.
+- [x] **Verification:** Confirmed `PTQ` accuracies `{8: 0.900, 6: 0.900, 4: 0.900, 3: 0.883, 2: 0.467}`, `Wq` within `±qmax`, `bq` `int32`, and visually verified `task4_ptq_tradeoff.png` and `task4_per_class_acc.png`.
+- [x] **Documentation:** Created `08_TASK4_PTQ_EXPERIMENTS.md` and updated `00_PROJECT_OVERVIEW.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
+- [x] **Understanding:** Explained why PTQ holds `0.900` down to 4-bit (`20,320 B` theoretical) and collapses at 2-bit (`0.467`, ternary `{-1, 0, +1}`), as well as theoretical packed vs `int8` container storage.
+
+---
+
+## Stage 5: Task 5 – QAT (TODO 4)
+- [x] **Implementation:** Implemented `fake_quant` (TODO 4) with STE (`x + (q - x).detach()`) in Cell 24 and added Cell 26 for STE gradient verification, PTQ vs QAT table, per-class recovery, and 2-bit QAT confusion matrix.
+- [x] **Execution:** Executed Cells 0–26 in a fresh `edge_ai_assignment3_4` kernel in `6.54 s` (~`2.09 s` for QAT sweep).
+- [x] **Verification:** Confirmed STE forward & gradient `[1, 1, 1, 1]`, QAT accuracies `{8: 0.908, 6: 0.908, 4: 0.917, 3: 0.917, 2: 0.917}`, and visually verified `ptq_vs_qat.png`, `task5_per_class_ptq_vs_qat.png`, and `task5_qat2_cm.png`.
+- [x] **Documentation:** Created `09_TASK5_QAT_EXPERIMENTS.md` and updated `00_PROJECT_OVERVIEW.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
+- [x] **Understanding:** Explained how `x + (q - x).detach()` outputs `q` in the forward pass while passing unit gradients `dy/dx = 1` in the backward pass so ternary `{-1, 0, +1}` weights adapt to quantisation noise.
