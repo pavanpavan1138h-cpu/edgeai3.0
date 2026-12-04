@@ -77,7 +77,7 @@ $$\text{Params}_l = (\text{in}_l \times \text{out}_l) + \text{out}_l$$
 ## 5. Visualisations & Observations
 
 ### Plot: `task2_float_cm.png` (Notebook Cell 8 output)
-- **File:** [task2_float_cm.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/task2_float_cm.png) (embedded in Cell 8 output of `doorbell_gesture.ipynb`).
+- **File:** [task2_float_cm.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/plots/task2_float_cm.png) (embedded in Cell 8 output of `doorbell_gesture.ipynb`).
 - **What it shows:** `6 × 6` confusion matrix of the baseline `float32` MLP on Team 3's `120` held-out test windows (`FLOAT_ACC = 0.900`).
 - **Observations supported by results:**
   1. `idle`, `wave`, `circle`, and `tilt` achieve `100%` (`20/20`) test accuracy.

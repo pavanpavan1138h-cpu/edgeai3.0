@@ -71,9 +71,9 @@ Implemented in `fake_quant(x, maxabs, bits)` (Cell 24 of [doorbell_gesture.ipynb
 
 ## E. Visualisations & Observations
 
-1. [ptq_vs_qat.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/ptq_vs_qat.png): Shows PTQ collapsing at 2-bit (`0.467`) while QAT stays flat above the `0.900` float baseline all the way down to **2-bit (`0.917`)**.
-2. [task5_per_class_ptq_vs_qat.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/task5_per_class_ptq_vs_qat.png): Highlights massive 2-bit recovery on `idle` (`0.15 → 1.00`), `tilt` (`0.10 → 0.95`), and `shake` (`0.15 → 0.85`).
-3. [task5_qat2_cm.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/task5_qat2_cm.png): `2-bit QAT` confusion matrix (`110/120` correct): `idle` `20/20`, `wave` `20/20`, `tilt` `19/20`, `knock` `18/20`, `shake` `17/20`, `circle` `16/20`.
+1. [ptq_vs_qat.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/plots/ptq_vs_qat.png): Shows PTQ collapsing at 2-bit (`0.467`) while QAT stays flat above the `0.900` float baseline all the way down to **2-bit (`0.917`)**.
+2. [task5_per_class_ptq_vs_qat.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/plots/task5_per_class_ptq_vs_qat.png): Highlights massive 2-bit recovery on `idle` (`0.15 → 1.00`), `tilt` (`0.10 → 0.95`), and `shake` (`0.15 → 0.85`).
+3. [task5_qat2_cm.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/plots/task5_qat2_cm.png): `2-bit QAT` confusion matrix (`110/120` correct): `idle` `20/20`, `wave` `20/20`, `tilt` `19/20`, `knock` `18/20`, `shake` `17/20`, `circle` `16/20`.
 
 ---
 

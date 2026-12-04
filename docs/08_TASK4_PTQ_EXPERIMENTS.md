@@ -84,10 +84,10 @@ For each bit width $b \in \{8, 6, 4, 3, 2\}$ (`BITS = [8, 6, 4, 3, 2]`):
 
 ## F. Visualisation Analysis
 
-1. [task4_ptq_tradeoff.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/task4_ptq_tradeoff.png):
+1. [task4_ptq_tradeoff.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/plots/task4_ptq_tradeoff.png):
    - Shows flat accuracy (`0.900`) from 8-bit down to 4-bit (`20,320 B` theoretical), a slight drop at 3-bit (`0.883`), and a sharp cliff at 2-bit (`0.467`).
    - Contrasts linear theoretical packing savings (`40.0 KiB → 9.9 KiB`) against flat `int8` container size (`39.7 KiB`).
-2. [task4_per_class_acc.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/task4_per_class_acc.png):
+2. [task4_per_class_acc.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/plots/task4_per_class_acc.png):
    - Shows `8`, `6`, and `4`-bit bars are identical per class; at `3`-bit `circle` and `knock` dip slightly; at `2`-bit `idle` (`0.15`), `shake` (`0.15`), and `tilt` (`0.10`) collapse severely.
 
 ---
