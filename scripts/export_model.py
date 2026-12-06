@@ -1,10 +1,11 @@
 """
 export_model.py -- put one of your models into the board sketch.
 
-    python export_model.py model_float.npz
-    python export_model.py model_ptq8.npz
+    python scripts/export_model.py checkpoints/model_float.npz
+    python scripts/export_model.py checkpoints/model_ptq8.npz
 
-Writes doorbell_gesture/model.h. Then open doorbell_gesture/doorbell_gesture.ino and upload.
+Run from the project root. Writes doorbell_gesture/model.h. Then open
+doorbell_gesture/doorbell_gesture.ino and upload.
 
 The .npz must hold (the notebook's save_float() and save_int() write exactly this):
   every model:   kind ("float" or "int8"), name, mu (6,), sd (6,)
@@ -104,7 +105,7 @@ def main():
     open(a.out, "w").write("\n".join(h) + "\n")
     params = sum(W.size + W.shape[0] for W in Ws)
     print(f"wrote {a.out}: model '{name}', {summary}, layers {' -> '.join(map(str, sizes))}, {params:,} parameters")
-    print("now upload doorbell_gesture/doorbell_gesture.ino, then run run_on_board.py")
+    print("now upload doorbell_gesture/doorbell_gesture.ino, then run scripts/run_on_board.py")
 
 
 if __name__ == "__main__":

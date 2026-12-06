@@ -31,7 +31,7 @@ All five required packages from `README.md` (`numpy`, `pyserial`, `matplotlib`, 
 | Package | Required By | Installed Version | Verification Status |
 |---|---|---|---|
 | `numpy` | `README.md` | `2.4.6` | Verified via `import numpy` |
-| `pyserial` | `README.md` (`board_link.py`) | `3.5` | Verified via `import serial` |
+| `pyserial` | `README.md` (`scripts/board_link.py`) | `3.5` | Verified via `import serial` |
 | `matplotlib` | `README.md` (notebook plots) | `3.11.2` | Verified via `import matplotlib` |
 | `torch` | `README.md` (MLP & QAT) | `2.15.0` (MPS available: `True`) | Verified via `import torch` |
 | `jupyter` | `README.md` (metapackage) | `1.1.1` | Verified via `.venv/bin/jupyter` |

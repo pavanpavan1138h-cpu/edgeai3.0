@@ -41,12 +41,13 @@ The core pedagogical goal is to understand how numbers transform across the full
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ HOST (Laptop / Antigravity + Python .venv)                              │
 │                                                                         │
-│  team_motion.py ──▶ doorbell_gesture.ipynb ──▶ model_*.npz              │
+│  scripts/team_motion.py ──▶ doorbell_gesture.ipynb ──▶ checkpoints/     │
+│                                                       model_*.npz       │
 │  (600 train,        (Train Float MLP, PTQ,      (float, ptq8,           │
 │   120 test)          QAT, int_forward)           ptq2, qat2)            │
 │                                                    │                    │
 │                                                    ▼                    │
-│                                             export_model.py             │
+│                                      scripts/export_model.py            │
 │                                                    │                    │
 │                                                    ▼                    │
 │                                      doorbell_gesture/model.h           │
@@ -65,7 +66,8 @@ The core pedagogical goal is to understand how numbers transform across the full
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ MEASUREMENT & VERIFICATION (Host)                                       │
 │                                                                         │
-│  board_link.py ◀──▶ run_on_board.py ──▶ results_<model>.json            │
+│  scripts/board_link.py ◀──▶ scripts/run_on_board.py                     │
+│                                   └──▶ results/results_<model>.json     │
 │  (PING, INFO, PLACE, KERNEL, STREAM, BENCH warm/cold)                   │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -89,14 +91,16 @@ Assignments 3 and 4 are combined into a single end-to-end experiment:
 |---|---|---|
 | `README.md` | Complete assignment specification, setup instructions, task descriptions, submission requirements, and troubleshooting table. | No |
 | `TEAMS.csv` | Team roster mapping team numbers (1–30) to team names and member names. Team 3 is **Phoenix**. | No |
-| `team_motion.py` | Deterministic synthetic 6-axis IMU data generator seeded by team number (`600` training windows, `120` held-out test windows; `100 × 6` `int16`). | No |
+| `scripts/team_motion.py` | Deterministic synthetic 6-axis IMU data generator seeded by team number (`600` training windows, `120` held-out test windows; `100 × 6` `int16`). | No |
 | `doorbell_gesture.ipynb` | Main 9-task Jupyter notebook containing data loading, baseline MLP, 4 TODOs (quantisation & QAT), plotting, and board result analysis. | Yes (set `TEAM = 3` and implement 4 TODOs; untouched in Stage 0) |
-| `export_model.py` | Validates `.npz` model checkpoints and exports C header `doorbell_gesture/model.h`. | No |
-| `board_link.py` | Host-side USB serial protocol client (`921600` baud, text commands & CRC-32 binary frames). | Extendable if needed |
-| `run_on_board.py` | Automated hardware benchmark script: streams 120 test windows across all supported kernels and benchmarks Flash/SRAM/PSRAM (warm & cold), outputting `results_<model>.json`. | No |
+| `scripts/export_model.py` | Validates `checkpoints/*.npz` model files and exports C header `doorbell_gesture/model.h`. | No |
+| `scripts/board_link.py` | Host-side USB serial protocol client (`921600` baud, text commands & CRC-32 binary frames). | Extendable if needed |
+| `scripts/run_on_board.py` | Automated hardware benchmark script: streams 120 test windows across all supported kernels and benchmarks Flash/SRAM/PSRAM (warm & cold), outputting `results/results_<model>.json`. | No |
+| `checkpoints/` | Notebook-generated `.npz` models used for board export. | Generated |
+| `results/` | Per-model board accuracy, memory-placement, and timing data. | Generated |
 | `doorbell_gesture/doorbell_gesture.ino` | ESP32-S3 Arduino sketch implementing serial command parser (`PING`, `INFO`, `PLACE`, `KERNEL`, `BENCH`, `STREAM`), cache eviction, and timing. | Should not need editing |
 | `doorbell_gesture/mlp.h` | On-device inference runtime supporting `float32` and `int8` models, memory placement (`mlpPlace`), fixed-point requantisation, and `c`/`ansi`/`simd` kernels. | No (read-only reference) |
-| `doorbell_gesture/model.h` | Generated C header containing model weights, biases, normalisation stats, and scales (currently pre-populated with the `demo` int8 model). | Overwritten only by `export_model.py` during Task 6 |
+| `doorbell_gesture/model.h` | Generated C header containing model weights, biases, normalisation stats, and scales. | Overwritten by `scripts/export_model.py` during Task 6 |
 
 ---
 
@@ -107,7 +111,7 @@ Assignments 3 and 4 are combined into a single end-to-end experiment:
 3. **Task 3 – Your quantiser (Completed — TODOs 1–3):** Implemented `quantise_tensor` (symmetric per-tensor), `calibrate` (`300` training windows, `[8.98, 23.08, 33.38]`), `quantise` (`int8` weights, `int32` biases), and `int_forward` (integer-only inference matching `mlp.h`). Verified `PTQ8` achieves `0.900` accuracy and `99.2%` (`119/120`) prediction agreement with `float_forward`.
 4. **Task 4 – How low can you go? (Completed):** Evaluated PTQ across `BITS = [8, 6, 4, 3, 2]` with 8-bit activations. Accuracy remained `0.900` (`119/120` agreement) at 8/6/4-bit, dipped to `0.883` at 3-bit, and collapsed to `0.467` (`56/120`) at 2-bit (`task4_ptq_tradeoff.png`, `task4_per_class_acc.png`).
 5. **Task 5 – The rescue (Completed — TODO 4):** Implemented `fake_quant` with Straight-Through Estimator (`x + (q - x).detach()`) and ran QAT fine-tuning (`15` epochs, `lr=3e-4`, `seed=1003`) across `BITS = [8, 6, 4, 3, 2]`. QAT recovered 2-bit accuracy from `0.467` (PTQ) to `0.917` (`+45.0 pp`), exceeding the `0.900` float baseline (`ptq_vs_qat.png`).
-6. **Task 6 – Onto the board:** Export and flash `float`, `ptq8`, `ptq2`, and `qat2` to ESP32-S3, run `run_on_board.py`, and verify board-vs-laptop agreement.
+6. **Task 6 – Onto the board:** Export and flash `float`, `ptq8`, `ptq2`, and `qat2` to ESP32-S3, run `scripts/run_on_board.py`, and verify board-vs-laptop agreement.
 7. **Task 7 – Where does the model live?:** Analyse Flash, internal SRAM, and external PSRAM placement under warm and cold cache conditions.
 8. **Task 8 – Faster maths (ESP-NN):** Compare `c`, `ansi`, and `simd` kernels for `int8` models in terms of speed-up and numerical differences.
 9. **Task 9 – The verdict:** Consolidate size, latency, and accuracy across all variants into a final table/plot and justify a shipping configuration.

@@ -9,7 +9,7 @@ Checklist for all six Phase 1 stages. Each stage tracks **Implementation**, **Ex
 - [x] **Execution:** Executed Python/pip/venv checks, package installation, kernel registration, and hardware readiness checks; logged in `03_EXECUTION_LOG.md`.
 - [x] **Verification:** Verified Python version (3.10–3.12), package imports/versions, `.venv` isolation, Jupyter kernel availability, and unmodified original files.
 - [x] **Documentation:** Created `00_PROJECT_OVERVIEW.md`, `01_ENVIRONMENT_AND_SETUP.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
-- [x] **Understanding:** Understood the end-to-end architecture (`team_motion.py` → `doorbell_gesture.ipynb` → `export_model.py` → `model.h` → `doorbell_gesture.ino` / `mlp.h` → `run_on_board.py`), the `demo` model role, and hardware configuration requirements.
+- [x] **Understanding:** Understood the end-to-end architecture (`scripts/team_motion.py` → `doorbell_gesture.ipynb` → `scripts/export_model.py` → `doorbell_gesture/model.h` → `doorbell_gesture/doorbell_gesture.ino` / `doorbell_gesture/mlp.h` → `scripts/run_on_board.py`), the `demo` model role, and hardware configuration requirements.
 
 ---
 

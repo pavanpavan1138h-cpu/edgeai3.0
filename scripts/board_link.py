@@ -1,10 +1,10 @@
 """
 board_link.py -- talk to the doorbell board (Assignments 3 and 4).
 
-    python board_link.py ports                       list serial ports
-    python board_link.py --port COM5 info            what model is on the board, and memory
-    python board_link.py --port COM5 send "PLACE psram"
-    python board_link.py --port COM5 send "BENCH n=200 cold=1"
+    python scripts/board_link.py ports                       list serial ports
+    python scripts/board_link.py --port COM5 info            what model is on the board, and memory
+    python scripts/board_link.py --port COM5 send "PLACE psram"
+    python scripts/board_link.py --port COM5 send "BENCH n=200 cold=1"
 
 From Python:
     from board_link import Board
@@ -82,7 +82,12 @@ class Board:
         out = []
         for i, w in enumerate(windows):
             w = np.asarray(w, dtype="<i2")
-            self.s.write(frame("D", i, w.tobytes()))
+            packet = frame("D", i, w.tobytes())
+            for offset in range(0, len(packet), 32):
+                self.s.write(packet[offset:offset + 32])
+                if offset + 32 < len(packet):
+                    time.sleep(0.01)
+            self.s.flush()
             kind, seq, p = self._read_frame()
             if kind != "P" or seq != i: raise IOError(f"expected prediction {i}, got {kind} {seq}")
             us, cls, n = struct.unpack("<IBB", p[4:10])

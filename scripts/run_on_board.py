@@ -1,7 +1,7 @@
 """
 run_on_board.py -- every measurement for the model that is on the board right now.
 
-    python run_on_board.py --team 7 --port COM5
+    python scripts/run_on_board.py --team 7 --port COM5
 
 Run it once after uploading each model. It:
   1. reads INFO (which model, how big)
@@ -9,10 +9,11 @@ Run it once after uploading each model. It:
      once with every kernel the model can use (c; and for int8 also ansi and simd)
   3. puts the weights in flash, then SRAM, then PSRAM, and with every kernel times
      200 warm inferences and 100 cold ones (cache emptied before each)
-and saves everything in results_<model>.json for the notebook.
+and saves everything in results/results_<model>.json for the notebook.
 """
 import argparse
 import json
+import os
 import sys
 import time
 
@@ -74,8 +75,10 @@ def main():
                 print(f"  {place:5s} {k:5s} {'cold' if cold else 'warm'}: {row['avg_us']:9.1f} us average "
                       f"(min {row['min_us']}, max {row['max_us']})")
     b.cmd("PLACE flash"); b.cmd("KERNEL c")
-    out = f"results_{name}.json"
-    json.dump(res, open(out, "w"), indent=1)
+    os.makedirs("results", exist_ok=True)
+    out = os.path.join("results", f"results_{name}.json")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(res, f, indent=1)
     print(f"saved {out}")
 
 

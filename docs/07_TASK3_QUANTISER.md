@@ -6,10 +6,10 @@
 - **Bit Widths & Range:** For `bits` $\in [2, 8]$, $q_{\max} = 2^{\text{bits}-1} - 1$, giving symmetric integer range $[-q_{\max}, +q_{\max}]$ (e.g., `[-127, 127]` for 8-bit, `[-1, 1]` for 2-bit).
 - **Scale Formula:**
   $$s_W = \frac{\max |W|}{q_{\max}}$$
-  If $\max |W| = 0$, $s_W = 1.0$ and $W_q = \mathbf{0}$ (safe zero-tensor guard preventing division by zero or `NaN` while keeping `s_W > 0` for `export_model.py`).
+  If $\max |W| = 0$, $s_W = 1.0$ and $W_q = \mathbf{0}$ (safe zero-tensor guard preventing division by zero or `NaN` while keeping `s_W > 0` for `scripts/export_model.py`).
 - **Rounding & Clipping:**
   $$W_q = \text{clip}\!\left(\left\lfloor \frac{W}{s_W} + 0.5 \right\rfloor,\ -q_{\max},\ +q_{\max}\right)$$
-  stored as `np.int8` (even for 2-bit weights, since C/ESP-NN expects `int8_t` arrays and `export_model.py` validates `Wq{i}.dtype == int8` within `±qmax`).
+  stored as `np.int8` (even for 2-bit weights, since C/ESP-NN expects `int8_t` arrays and `scripts/export_model.py` validates `Wq{i}.dtype == int8` within `±qmax`).
 - **Why Zero Point = 0:** Weight distributions are roughly symmetric around 0, and `z = 0` eliminates zero-point offset cross-terms in integer MAC loops (`acc += w_q * a_q`), matching `mlp.h` and ESP-NN (`input_offset = 0`, `filter_offset = 0`). *(Asymmetric zero points would only help post-ReLU activations in `[0, max]`, where half the signed `[-127, 127]` range goes unused.)*
 
 ---

@@ -2,9 +2,9 @@
 
 ## 1. Dataset Source & Structure
 
-- **Source Module:** [team_motion.py](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/team_motion.py)
-- **Team Seed:** `TEAM = 3` (**Phoenix**, per [TEAMS.csv](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/TEAMS.csv))
-- **Notebook:** [doorbell_gesture.ipynb](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/doorbell_gesture.ipynb) (Cells 0–4)
+- **Source Module:** [team_motion.py](../scripts/team_motion.py)
+- **Team Seed:** `TEAM = 3` (**Phoenix**, per [TEAMS.csv](../TEAMS.csv))
+- **Notebook:** [doorbell_gesture.ipynb](../doorbell_gesture.ipynb) (Cells 0–4)
 - **Kernel:** `Python 3.11 (.venv - Edge AI A3&4)` (`edge_ai_assignment3_4`)
 
 Each example is a **2-second** 6-axis IMU window sampled at **50 Hz** (`WINDOW = 100` samples × `CH = 6` channels):
@@ -58,7 +58,7 @@ The dataset is **perfectly balanced** across all 6 gesture classes in both train
 ## 5. Visualisations Generated & Observations
 
 ### Plot: `gestures.png` (Notebook Cell 3 output)
-- **File:** [gestures.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/plots/gestures.png) (also embedded in Cell 3 output of `doorbell_gesture.ipynb`).
+- **File:** [gestures.png](../plots/gestures.png) (also embedded in Cell 3 output of `doorbell_gesture.ipynb`).
 - **Layout:** `2 × 6` subplot grid (`figsize=(16, 5)`, `dpi=120`). Top row: accelerometer (`x, y, z` in `g`, converted via `/ 8192`). Bottom row: gyroscope (`x, y, z` in `deg/s`, converted via `/ 65.5`). X-axis: time `s` (`0` to `2` s).
 
 ### Observations Supported by the Plots (and Q1 Analysis)
@@ -74,7 +74,7 @@ The dataset is **perfectly balanced** across all 6 gesture classes in both train
 
 ## 6. Assumptions & Limitations
 
-- The data is **synthetic** (`team_motion.py`), deterministically generated from physics-shaped templates and seeded by `TEAM = 3`.
+- The data is **synthetic** (`scripts/team_motion.py`), deterministically generated from physics-shaped templates and seeded by `TEAM = 3`.
 - Training and test windows are already shuffled (`train_list(3)` and `test_list(3)`), and `Xtraw` is held out strictly for evaluation (never used to compute normalisation statistics or train).
 - No normalisation (`MU`, `SD`) or flattening (`(600, 600)`) is applied in Task 1; those preprocessing steps belong to Task 2.
 

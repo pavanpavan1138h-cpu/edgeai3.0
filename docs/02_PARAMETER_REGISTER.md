@@ -7,22 +7,22 @@
 | Parameter ID | Parameter | Value | Unit / Datatype | Source | Purpose | Selection Rationale | Modification History |
 |---|---|---|---|---|---|---|---|
 | PRJ-001 | `TEAM` (Notebook) | `3` | `int` | `doorbell_gesture.ipynb` (Cell 1), `TEAMS.csv` (Line 4) | Seeds synthetic data generation and model initialisation for Team 3 (Phoenix). | Assigned in `TEAMS.csv` row 4 (`3,Phoenix,Pavan R,Shreyank D K,Adarsh K R,Ankitha A`). | Set from `None` to `3` in Stage 1. |
-| PRJ-002 | `GESTURES` | `["idle", "wave", "circle", "shake", "knock", "tilt"]` | `list[str]` (6 classes) | `team_motion.py` (Line 29), `export_model.py` (Line 23) | Ordered class labels for classification. | Defined by assignment specification. | Original |
+| PRJ-002 | `GESTURES` | `["idle", "wave", "circle", "shake", "knock", "tilt"]` | `list[str]` (6 classes) | `scripts/team_motion.py` (Line 29), `scripts/export_model.py` (Line 23) | Ordered class labels for classification. | Defined by assignment specification. | Original |
 
-## 2. Sensor & Dataset Parameters (`team_motion.py`)
+## 2. Sensor & Dataset Parameters (`scripts/team_motion.py`)
 
 | Parameter ID | Parameter | Value | Unit / Datatype | Source | Purpose | Selection Rationale | Modification History |
 |---|---|---|---|---|---|---|---|
-| DAT-001 | `FS` | `50` | Hz (`int`) | `team_motion.py` (Line 30) | IMU sampling frequency. | Simulates 50 Hz MPU6050 polling rate. | Original |
-| DAT-002 | `WINDOW` | `100` | samples (`int`) | `team_motion.py` (Line 30) | Number of time steps per gesture window (2.0 s at 50 Hz). | Fixed 2-second gesture capture window. | Original |
-| DAT-003 | `CH` | `6` | channels (`int`) | `team_motion.py` (Line 30) | Number of IMU channels (`ax, ay, az, gx, gy, gz`). | 3-axis accelerometer + 3-axis gyroscope. | Original |
-| DAT-004 | `ACC_LSB` | `8192.0` | counts/g (`float`) | `team_motion.py` (Line 31) | Accelerometer sensitivity scale factor (±4 g range in `int16`). | Standard MPU6050 ±4 g sensitivity (`32768 / 4 = 8192`). | Original |
-| DAT-005 | `GYRO_LSB` | `65.5` | counts/(deg/s) (`float`) | `team_motion.py` (Line 31) | Gyroscope sensitivity scale factor (±500 deg/s range in `int16`). | Standard MPU6050 ±500 deg/s sensitivity (`32768 / 500 ≈ 65.536`). | Original |
-| DAT-006 | `TRAIN_PER_CLASS` | `100` | windows/class (`int`) | `team_motion.py` (Line 32) | Training windows per gesture (600 total). | Provided dataset split. | Original |
-| DAT-007 | `TEST_PER_CLASS` | `20` | windows/class (`int`) | `team_motion.py` (Line 32) | Held-out test windows per gesture (120 total). | Provided dataset split. | Original |
+| DAT-001 | `FS` | `50` | Hz (`int`) | `scripts/team_motion.py` (Line 30) | IMU sampling frequency. | Simulates 50 Hz MPU6050 polling rate. | Original |
+| DAT-002 | `WINDOW` | `100` | samples (`int`) | `scripts/team_motion.py` (Line 30) | Number of time steps per gesture window (2.0 s at 50 Hz). | Fixed 2-second gesture capture window. | Original |
+| DAT-003 | `CH` | `6` | channels (`int`) | `scripts/team_motion.py` (Line 30) | Number of IMU channels (`ax, ay, az, gx, gy, gz`). | 3-axis accelerometer + 3-axis gyroscope. | Original |
+| DAT-004 | `ACC_LSB` | `8192.0` | counts/g (`float`) | `scripts/team_motion.py` (Line 31) | Accelerometer sensitivity scale factor (±4 g range in `int16`). | Standard MPU6050 ±4 g sensitivity (`32768 / 4 = 8192`). | Original |
+| DAT-005 | `GYRO_LSB` | `65.5` | counts/(deg/s) (`float`) | `scripts/team_motion.py` (Line 31) | Gyroscope sensitivity scale factor (±500 deg/s range in `int16`). | Standard MPU6050 ±500 deg/s sensitivity (`32768 / 500 ≈ 65.536`). | Original |
+| DAT-006 | `TRAIN_PER_CLASS` | `100` | windows/class (`int`) | `scripts/team_motion.py` (Line 32) | Training windows per gesture (600 total). | Provided dataset split. | Original |
+| DAT-007 | `TEST_PER_CLASS` | `20` | windows/class (`int`) | `scripts/team_motion.py` (Line 32) | Held-out test windows per gesture (120 total). | Provided dataset split. | Original |
 | DAT-008 | `Xraw` shape / dtype | `(600, 100, 6)` / `int16` | `720,000` bytes | `doorbell_gesture.ipynb` (Cell 3 & 4) | Raw training IMU windows for Team 3. | Derived from `train_list(3)` & `get_window(3, w)`. | Observed in Stage 1 |
 | DAT-009 | `Xtraw` shape / dtype | `(120, 100, 6)` / `int16` | `144,000` bytes | `doorbell_gesture.ipynb` (Cell 3 & 4) | Raw held-out test IMU windows for Team 3. | Derived from `test_list(3)` & `get_window(3, w, test=True)`. | Observed in Stage 1 |
-| DAT-010 | `int16` clip range | `[-32768, 32767]` | counts (`int16`) | `team_motion.py` (Line 142) | Simulates 16-bit ADC saturation; 0 saturated samples observed in `Xraw`. | Hardware sensor register width. | Original |
+| DAT-010 | `int16` clip range | `[-32768, 32767]` | counts (`int16`) | `scripts/team_motion.py` (Line 142) | Simulates 16-bit ADC saturation; 0 saturated samples observed in `Xraw`. | Hardware sensor register width. | Original |
 
 ## 3. Model & Training Parameters (`doorbell_gesture.ipynb`)
 
@@ -53,15 +53,15 @@
 | QAT-001 | `QAT` accuracies | `{8: 0.908, 6: 0.908, 4: 0.917, 3: 0.917, 2: 0.917}` | `dict[int, float]` | `doorbell_gesture.ipynb` (Cell 25 & 26) | Held-out test accuracy for each QAT bit width (`15` epochs, `lr=3e-4`, `seed=1003`). | Evaluated via `int_forward` after `quantise(params_of(m), ACT_MAX, b)`. | Observed in Stage 5 |
 | QAT-002 | `QAT2` improvement vs `PTQ2` | `+45.0 pp` (`0.467 → 0.917`) | percentage points | `doorbell_gesture.ipynb` (Cell 26) | Accuracy recovery at 2-bit weights via STE fine-tuning. | `110/120` correct vs `56/120` for PTQ2. | Observed in Stage 5 |
 
-## 4. Board, Serial & Benchmark Parameters (`board_link.py`, `run_on_board.py`, `doorbell_gesture.ino`, `mlp.h`)
+## 4. Board, Serial & Benchmark Parameters (`scripts/board_link.py`, `scripts/run_on_board.py`, `doorbell_gesture/doorbell_gesture.ino`, `doorbell_gesture/mlp.h`)
 
 | Parameter ID | Parameter | Value | Unit / Datatype | Source | Purpose | Selection Rationale | Modification History |
 |---|---|---|---|---|---|---|---|
-| HW-001 | Serial baud rate | `921600` | bps (`int`) | `board_link.py` (Line 37) | UART/USB-CDC communication speed with ESP32-S3. | High-speed transfer for 1200-byte binary frames. | Original |
-| HW-002 | Serial default timeout | `5.0` | seconds (`float`) | `board_link.py` (Line 36) | Default read timeout for serial commands. | Prevents indefinite blocking on board failure. | Original |
-| HW-003 | `warm` benchmark runs | `200` | iterations (`int`) | `run_on_board.py` (Line 29) | Default number of warm-cache timed inferences. | Statistical stability of latency measurement. | Original |
-| HW-004 | `cold` benchmark runs | `100` | iterations (`int`) | `run_on_board.py` (Line 30) | Default number of cold-cache timed inferences (`evictCache()` before each). | Measures cache-miss penalty across Flash/SRAM/PSRAM. | Original |
-| HW-005 | `BENCH` timeout | `120` | seconds (`int`) | `run_on_board.py` (Line 68) | Serial timeout during `BENCH` command. | Cold PSRAM/Flash runs can take longer than 5 s. | Original |
-| HW-006 | `WIN_BYTES` | `1200` | bytes (`size_t`) | `doorbell_gesture.ino` (Line 30) | Payload size of one `'D'` frame (`100 * 6 * 2` bytes). | Matches `int16` window size. | Original |
-| HW-007 | `bufA` / `bufB` | `1024` | `int8_t` elements | `mlp.h` (Line 100) | Static 16-byte-aligned activation ping-pong buffers. | Caps max layer width at `1024` (enforced by `export_model.py`). | Original |
+| HW-001 | Serial baud rate | `921600` | bps (`int`) | `scripts/board_link.py` (Line 37) | UART/USB-CDC communication speed with ESP32-S3. | High-speed transfer for 1200-byte binary frames. | Original |
+| HW-002 | Serial default timeout | `5.0` | seconds (`float`) | `scripts/board_link.py` (Line 36) | Default read timeout for serial commands. | Prevents indefinite blocking on board failure. | Original |
+| HW-003 | `warm` benchmark runs | `200` | iterations (`int`) | `scripts/run_on_board.py` (Line 29) | Default number of warm-cache timed inferences. | Statistical stability of latency measurement. | Original |
+| HW-004 | `cold` benchmark runs | `100` | iterations (`int`) | `scripts/run_on_board.py` (Line 30) | Default number of cold-cache timed inferences (`evictCache()` before each). | Measures cache-miss penalty across Flash/SRAM/PSRAM. | Original |
+| HW-005 | `BENCH` timeout | `120` | seconds (`int`) | `scripts/run_on_board.py` (Line 68) | Serial timeout during `BENCH` command. | Cold PSRAM/Flash runs can take longer than 5 s. | Original |
+| HW-006 | `WIN_BYTES` | `1200` | bytes (`size_t`) | `doorbell_gesture/doorbell_gesture.ino` (Line 30) | Payload size of one `'D'` frame (`100 * 6 * 2` bytes). | Matches `int16` window size. | Original |
+| HW-007 | `bufA` / `bufB` | `1024` | `int8_t` elements | `doorbell_gesture/mlp.h` (Line 100) | Static 16-byte-aligned activation ping-pong buffers. | Caps max layer width at `1024` (enforced by `scripts/export_model.py`). | Original |
 | HW-008 | Demo `MODEL_NAME` | `"demo"` | `str` | `doorbell_gesture/model.h` (Line 4) | Pre-packaged int8 demo model identifier. | Allows board smoke-test before training custom models. | Original |

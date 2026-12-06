@@ -12,7 +12,7 @@ Chronological log of all setup commands, verification runs, and notebook operati
 - **Input Files:** Workspace root & `doorbell_gesture/`
 - **Parameters Used:** None
 - **Expected Outcome:** Confirm all 10 required original assignment files exist.
-- **Actual Outcome:** All 10 files present (`README.md`, `TEAMS.csv`, `board_link.py`, `doorbell_gesture.ipynb`, `export_model.py`, `run_on_board.py`, `team_motion.py`, `doorbell_gesture/doorbell_gesture.ino`, `doorbell_gesture/mlp.h`, `doorbell_gesture/model.h`).
+- **Actual Outcome:** All 10 required project files were present in the original root-level layout (`README.md`, `TEAMS.csv`, `board_link.py`, `doorbell_gesture.ipynb`, `export_model.py`, `run_on_board.py`, `team_motion.py`, `doorbell_gesture/doorbell_gesture.ino`, `doorbell_gesture/mlp.h`, `doorbell_gesture/model.h`); the host Python scripts were later moved under `scripts/`.
 - **Duration:** ~3 s
 - **Errors / Warnings:** None
 - **Output Files:** None

@@ -47,11 +47,13 @@ your own number.
 | File | What it is | Do you edit it? |
 |---|---|---|
 | `doorbell_gesture.ipynb` | The notebook, in nine tasks. Everything happens here except the board steps. | **Yes: four TODOs** |
-| `team_motion.py` | Your team's sensor data: 600 training windows and **120 held-out test windows**. Each window is 2 s = 100 samples x 6 channels, raw int16. | No |
-| `export_model.py` | Turns one of your saved models (`.npz`) into `doorbell_gesture/model.h`, and checks it. | No |
+| `scripts/team_motion.py` | Your team's sensor data: 600 training windows and **120 held-out test windows**. Each window is 2 s = 100 samples x 6 channels, raw int16. | No |
+| `scripts/export_model.py` | Turns one of your saved models (`.npz`) into `doorbell_gesture/model.h`, and checks it. | No |
 | `doorbell_gesture/` | The board sketch. `mlp.h` is the code that runs your model: **read it**, it is short. | You should not need to |
-| `board_link.py` | Talks to the board. | You may extend it |
-| `run_on_board.py` | Every board measurement for the model that is on the board right now. | No |
+| `scripts/board_link.py` | Talks to the board. | You may extend it |
+| `scripts/run_on_board.py` | Every board measurement for the model that is on the board right now. | No |
+| `checkpoints/` | The four `.npz` model files saved by the notebook. | Generated |
+| `results/` | The four `results_<model>.json` files produced by board runs. | Generated |
 
 The sketch comes with a **demo model** (`demo`) already inside, so you can check the board
 works before you train anything. It is only for that check: everything you report must come
@@ -61,12 +63,15 @@ from your own models, and `INFO` shows which model the board is running.
 
 ## 2. Set up
 
+Run the terminal commands below from the project root (the folder containing this `README.md`).
+
 1. Python 3.10 to 3.12, then:
    ```
    pip install numpy pyserial matplotlib torch jupyter
    ```
-   The notebook also runs in **Google Colab** (upload it and `team_motion.py`). Download the
-   `.npz` files it saves; the board steps need them on your laptop.
+   The notebook also runs in **Google Colab** (upload it and `scripts/team_motion.py`, or
+   place `team_motion.py` beside the notebook). Download the `.npz` files from
+   `checkpoints/`; the board steps need them on your laptop.
 2. Arduino IDE with **esp32 by Espressif Systems 3.x**. No extra library: ESP-NN comes with it.
 3. Open `doorbell_gesture/doorbell_gesture.ino`. In **Tools**, set:
    - Board: **ESP32S3 Dev Module**
@@ -74,9 +79,9 @@ from your own models, and `INFO` shows which model the board is running.
    - PSRAM: **OPI PSRAM**
 4. Upload, then check:
    ```
-   python board_link.py ports
-   python board_link.py --port <PORT> info
-   python run_on_board.py --team <your team> --port <PORT>
+   python scripts/board_link.py ports
+   python scripts/board_link.py --port <PORT> info
+   python scripts/run_on_board.py --team <your team> --port <PORT>
    ```
    You should see `model demo`, then accuracy and timing lines. Do this **on day one**, so
    board problems do not surprise you at the end.
@@ -99,13 +104,13 @@ your report.
    quantisation-aware training. One plot of PTQ and QAT against bits.
 6. **Onto the board.** Four models: `float`, `ptq8`, `ptq2`, `qat2`. For each one:
    ```
-   python export_model.py model_ptq8.npz
+   python scripts/export_model.py checkpoints/model_ptq8.npz
    (upload doorbell_gesture/doorbell_gesture.ino)
-   python run_on_board.py --team <your team> --port <PORT>
+   python scripts/run_on_board.py --team <your team> --port <PORT>
    ```
-   `run_on_board.py` streams your 120 test windows to the board as if they came from the
+   `scripts/run_on_board.py` streams your 120 test windows to the board as if they came from the
    sensor, records every answer, and runs all the timing experiments for tasks 7 and 8.
-   It saves `results_<model>.json`. You also check that the board gives the **same answers
+   It saves `results/results_<model>.json`. You also check that the board gives the **same answers
    as your own `int_forward`**.
 7. **Where does the model live?** The weights in **flash**, then copied to **internal SRAM**,
    then to **PSRAM**, each timed warm (cache full) and cold (cache emptied first). Which
@@ -116,7 +121,7 @@ your report.
 9. **The verdict.** One table and one plot: every version against size, speed and accuracy.
    Which would you ship, with which placement and kernel, and why?
 
-You can also try the board by hand: `python board_link.py --port <PORT> send "PLACE psram"`,
+You can also try the board by hand: `python scripts/board_link.py --port <PORT> send "PLACE psram"`,
 `send "KERNEL simd"`, `send "BENCH n=500 cold=1"`. The commands are listed at the top of
 `doorbell_gesture.ino`.
 
@@ -133,7 +138,7 @@ Submit through the Google Form that will be posted on Classroom, by
 **Sunday 13 December 2026, 11:59 PM**.
 
 1. **A short video (3 to 5 minutes)**, shared from Google Drive with "anyone with the link":
-   the board running at least `ptq2` and `qat2`, `INFO` showing each, and `run_on_board.py`
+   the board running at least `ptq2` and `qat2`, `INFO` showing each, and `scripts/run_on_board.py`
    finishing. Every team member speaks for part of it.
 2. **A PDF report** with:
    - the four plots from the notebook (PTQ vs QAT, placement, verdict, and your gesture plot)
@@ -143,8 +148,9 @@ Submit through the Google Form that will be posted on Classroom, by
    - what broke, and how you fixed it
    - an LLM log: what you asked, what it said, and where it was wrong
    - who did what
-3. **A GitHub link** with your notebook (with outputs), the four `.npz` models, the four
-   `results_*.json` files, and the sketch exactly as you uploaded it.
+3. **A GitHub link** with your notebook (with outputs), the four `.npz` models in
+   `checkpoints/`, the four `results_*.json` files in `results/`, and the sketch exactly
+   as you uploaded it.
 
 Any one of you may be asked to explain any step: what a scale is, why the bias is int32,
 what the straight-through estimator does, why cold runs are slower, and what SIMD means.
@@ -158,10 +164,10 @@ what the straight-through estimator does, why cold runs are slower, and what SIM
 | `NotImplementedError: TODO ...` | A TODO you have not written yet. |
 | An assert in a check cell fails | Read the message: usually a dtype (`Wq` must be `int8`, `bq` must be `int32`) or a value out of range. |
 | int8 PTQ is far below float at 8 bits | A bug in your quantiser. Compare `Wq * w_scale` with `W`; check the bias units; cast to int32 before multiplying. |
-| `export_model.py` refuses your file | Its message names the array and the problem. Fix the function that made it. |
+| `scripts/export_model.py` refuses your file | Its message names the array and the problem. Fix the function that made it. |
 | `no PONG` | Wrong port, a charge-only cable, or the sketch is not uploaded. Check USB CDC On Boot is Enabled. |
 | `ERR place=sram ... not enough free memory` | That is a result, not a bug: write down how much was needed and how much was free. |
-| `ERR ... float model: ESP-NN only runs int8 layers` | Also a result. `run_on_board.py` skips it for you. |
+| `ERR ... float model: ESP-NN only runs int8 layers` | Also a result. `scripts/run_on_board.py` skips it for you. |
 | `cold=1 needs PSRAM` | Set Tools > PSRAM: OPI PSRAM and upload again. |
 | The board and your `int_forward` disagree with kernel `c` | Did you upload after exporting? Does `INFO` show the model you think? Did you re-run training after measuring? |
 | PyTorch will not install | Use Colab for the notebook. Only the board steps need your laptop. |

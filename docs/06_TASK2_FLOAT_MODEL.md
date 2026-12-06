@@ -2,7 +2,7 @@
 
 ## 1. Model Architecture
 
-The baseline floating-point model is a 3-layer Multi-Layer Perceptron (`MLP`) defined in Cell 7 of [doorbell_gesture.ipynb](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/doorbell_gesture.ipynb) (`SIZES = [600, 64, 32, 6]`).
+The baseline floating-point model is a 3-layer Multi-Layer Perceptron (`MLP`) defined in Cell 7 of [doorbell_gesture.ipynb](../doorbell_gesture.ipynb) (`SIZES = [600, 64, 32, 6]`).
 
 ### Layer-Wise Architecture Table
 
@@ -41,7 +41,7 @@ $$\text{Params}_l = (\text{in}_l \times \text{out}_l) + \text{out}_l$$
 | **Learning Rate (`lr`)** | `1e-3` (`0.001`) | Assignment-specified (Cell 7) | Step size for float training |
 | **Batch Size** | `32` (`torch.randperm(600).split(32)`) | Assignment-specified (Cell 7) | Mini-batch SGD shuffling (`19` batches/epoch: `18×32 + 1×24`) |
 | **Epochs** | `60` | Assignment-specified (Cell 7) | Full training passes over `600` windows |
-| **Train / Val / Test Split** | `600` train / no separate val / `120` held-out test | Assignment-specified (`team_motion.py`) | Evaluates generalisation strictly on held-out `Xt` |
+| **Train / Val / Test Split** | `600` train / no separate val / `120` held-out test | Assignment-specified (`scripts/team_motion.py`) | Evaluates generalisation strictly on held-out `Xt` |
 | **Regularisation** | `nn.Dropout(0.3)` after Layer 0 ReLU | Assignment-specified (Cell 7) | Reduces overfitting on `600` training windows |
 | **Scheduler / Early Stopping** | None | Assignment-specified (Cell 7) | Fixed 60-epoch schedule |
 | **Random Seed** | `TEAM = 3` (before `MLP()` and inside `train()`) | Assignment-specified (Cell 7) | Deterministic weight initialisation & batch shuffling |
@@ -77,7 +77,7 @@ $$\text{Params}_l = (\text{in}_l \times \text{out}_l) + \text{out}_l$$
 ## 5. Visualisations & Observations
 
 ### Plot: `task2_float_cm.png` (Notebook Cell 8 output)
-- **File:** [task2_float_cm.png](file:///Users/apple/Documents/5th%20sem%20el/EDGE_AI/edge_ai_assignment3_4/plots/task2_float_cm.png) (embedded in Cell 8 output of `doorbell_gesture.ipynb`).
+- **File:** [task2_float_cm.png](../plots/task2_float_cm.png) (embedded in Cell 8 output of `doorbell_gesture.ipynb`).
 - **What it shows:** `6 × 6` confusion matrix of the baseline `float32` MLP on Team 3's `120` held-out test windows (`FLOAT_ACC = 0.900`).
 - **Observations supported by results:**
   1. `idle`, `wave`, `circle`, and `tilt` achieve `100%` (`20/20`) test accuracy.
