@@ -2,6 +2,8 @@
 
 Checklist for all six Phase 1 stages. Each stage tracks **Implementation**, **Execution**, **Verification**, **Documentation**, and **Understanding** separately.
 
+> Execution durations below are from the original fresh-kernel runs; the verification metrics have been reconciled with the latest saved notebook outputs and board result files.
+
 ---
 
 ## Stage 0: Environment Setup
@@ -34,7 +36,7 @@ Checklist for all six Phase 1 stages. Each stage tracks **Implementation**, **Ex
 ## Stage 3: Task 3 – Quantiser (TODOs 1–3)
 - [x] **Implementation:** Implemented `quantise_tensor` (TODO 1), `calibrate` (TODO 2a), `quantise` (TODO 2b), and `int_forward` (TODO 3) in `doorbell_gesture.ipynb`, plus Cell 18 detailed validation.
 - [x] **Execution:** Executed Cells 0–18 in a fresh `edge_ai_assignment3_4` kernel in `4.36 s`.
-- [x] **Verification:** All check-cell assertions passed (`Wq` `int8`, `bq` `int32`, 2-bit `[-1, 0, 1]`, hidden activations `[0, 126]`/`[0, 112]`, `s8` `(120, 6)` finite); `PTQ8 = 0.900` matches `FLOAT_ACC = 0.900` with `99.2%` (`119/120`) agreement.
+- [x] **Verification:** Latest saved run passes the quantiser checks (`Wq` `int8`, `bq` `int32`, 2-bit `[-1, 0, 1]`); PTQ8 accuracy is `0.900` and agrees with float predictions on `120/120` windows.
 - [x] **Documentation:** Created `07_TASK3_QUANTISER.md` and updated `00_PROJECT_OVERVIEW.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
 - [x] **Understanding:** Documented symmetric per-tensor scaling, zero point `0`, `int32` bias units (`in_scale * w_scale`), `float32` requantisation multipliers, and correspondence with `doorbell_gesture/mlp.h`.
 
@@ -43,15 +45,15 @@ Checklist for all six Phase 1 stages. Each stage tracks **Implementation**, **Ex
 ## Stage 4: Task 4 – PTQ Experiments
 - [x] **Implementation:** Preserved Cell 21 PTQ sweep (`BITS = [8, 6, 4, 3, 2]`) and added Cell 22 for range/dtype validation, prediction agreement, per-class accuracy, storage calculations, and comparison plots.
 - [x] **Execution:** Executed Cells 0–22 in a fresh `edge_ai_assignment3_4` kernel in `4.45 s`.
-- [x] **Verification:** Confirmed `PTQ` accuracies `{8: 0.900, 6: 0.900, 4: 0.900, 3: 0.883, 2: 0.467}`, `Wq` within `±qmax`, `bq` `int32`, and visually verified `task4_ptq_tradeoff.png` and `task4_per_class_acc.png`.
+- [x] **Verification:** Latest PTQ accuracies are `{8: 0.900, 6: 0.892, 4: 0.892, 3: 0.875, 2: 0.325}`; `Wq` stays within `±qmax`, `bq` is `int32`, and the PTQ plots were refreshed from the saved notebook cells.
 - [x] **Documentation:** Created `08_TASK4_PTQ_EXPERIMENTS.md` and updated `00_PROJECT_OVERVIEW.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
-- [x] **Understanding:** Explained why PTQ holds `0.900` down to 4-bit (`20,320 B` theoretical) and collapses at 2-bit (`0.467`, ternary `{-1, 0, +1}`), as well as theoretical packed vs `int8` container storage.
+- [x] **Understanding:** Explained the accuracy trade-off: PTQ is `0.900` at 8-bit, `0.892` at 6/4-bit, `0.875` at 3-bit, and `0.325` at 2-bit (`20,320 B` theoretical at 4-bit; ternary `{-1, 0, +1}` at 2-bit), plus packed versus `int8` container storage.
 
 ---
 
 ## Stage 5: Task 5 – QAT (TODO 4)
 - [x] **Implementation:** Implemented `fake_quant` (TODO 4) with STE (`x + (q - x).detach()`) in Cell 24 and added Cell 26 for STE gradient verification, PTQ vs QAT table, per-class recovery, and 2-bit QAT confusion matrix.
 - [x] **Execution:** Executed Cells 0–26 in a fresh `edge_ai_assignment3_4` kernel in `6.54 s` (~`2.09 s` for QAT sweep).
-- [x] **Verification:** Confirmed STE forward & gradient `[1, 1, 1, 1]`, QAT accuracies `{8: 0.908, 6: 0.908, 4: 0.917, 3: 0.917, 2: 0.917}`, and visually verified `ptq_vs_qat.png`, `task5_per_class_ptq_vs_qat.png`, and `task5_qat2_cm.png`.
+- [x] **Verification:** Confirmed STE forward & gradient `[1, 1, 1, 1]`, QAT accuracies `{8: 0.917, 6: 0.917, 4: 0.917, 3: 0.908, 2: 0.858}`, and refreshed `ptq_vs_qat.png`, `task5_per_class_ptq_vs_qat.png`, and `task5_qat2_cm.png` from the saved notebook cells.
 - [x] **Documentation:** Created `09_TASK5_QAT_EXPERIMENTS.md` and updated `00_PROJECT_OVERVIEW.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
 - [x] **Understanding:** Explained how `x + (q - x).detach()` outputs `q` in the forward pass while passing unit gradients `dy/dx = 1` in the backward pass so ternary `{-1, 0, +1}` weights adapt to quantisation noise.

@@ -2,6 +2,8 @@
 
 Every encountered issue, error message, diagnosis, attempted solution, and final resolution is recorded here.
 
+> **Historical results:** Numerical results in the issue entries preserve the initial runs. For final PTQ/QAT metrics, use the latest experiment summaries in `docs/08_TASK4_PTQ_EXPERIMENTS.md` and `docs/09_TASK5_QAT_EXPERIMENTS.md`.
+
 ---
 
 ## ISS-001: Default System `python3` is Python 3.13.9 (Outside Required 3.10–3.12 Range)

@@ -6,7 +6,7 @@ Evaluate how far weight bit width can be reduced via **Post-Training Quantisatio
 
 **Fixed across all runs:**
 - Trained float parameters `P` (`40,640` weights, `102` biases; `FLOAT_ACC = 0.900`)
-- Calibration set `CAL` (`300` training windows) and `ACT_MAX = [8.975456, 23.078261, 33.383873]`
+- Calibration set `CAL` (`300` training windows) and `ACT_MAX = [8.975456, 24.941561, 36.720936]`
 - Held-out test set `Xt` (`120` windows, `20` per class)
 - 8-bit activation quantisation (`in_scale = ACT_MAX[i] / 127.0`) and `int_forward()` integer-only inference
 
@@ -26,20 +26,20 @@ For each bit width $b \in \{8, 6, 4, 3, 2\}$ (`BITS = [8, 6, 4, 3, 2]`):
 
 - **$q_{\max}$ formula:** $q_{\max}(b) = 2^{b-1} - 1 \implies \{127, 31, 7, 3, 1\}$ for $b \in \{8, 6, 4, 3, 2\}$.
 - **Weight scale:** $w_{\text{scale},i} = \max|W_i| / q_{\max}(b)$.
-  - *Substituted example (Layer 0, $\max|W_0| = 0.278221$, $b = 2$, $q_{\max} = 1$):*
-    $$w_{\text{scale},0} = \frac{0.278221}{1} = 0.278221$$
+  - *Substituted example (Layer 0, $\max|W_0| = 0.309531$, $b = 2$, $q_{\max} = 1$):*
+    $$w_{\text{scale},0} = \frac{0.309531}{1} = 0.309531$$
 - **Activation scale (fixed at 8-bit):** $\text{in\_scale}_0 = 8.975456 / 127 = 0.07067288$.
 - **Bias scale & `int32` bias:** $\text{bias\_scale}_i = \text{in\_scale}_i \times w_{\text{scale},i}$, $b_{q,i} = \lfloor b_i / \text{bias\_scale}_i + 0.5 \rfloor$.
-  - *Substituted example (Layer 0, $b_0 \in [-0.174553, 0.169940]$, $b = 2$):*
-    $$\text{bias\_scale}_0 = 0.07067288 \times 0.278221 = 0.01966268 \implies b_{q,0} \in [-9, 9]$$
+  - *Substituted example (Layer 0, $b_0 \in [-0.187227, 0.217063]$, $b = 2$):*
+    $$\text{bias\_scale}_0 = 0.07067288 \times 0.309531 = 0.02187545 \implies b_{q,0} \in [-9, 10]$$
 
 | Bit Width | `qmax` | `w_scale` `[L0, L1, L2]` | `bq` Ranges `[L0, L1, L2]` |
 |---|---|---|---|
-| **8-bit** | `127` | `[0.002191, 0.003763, 0.004114]` | `[(-1127, 1098), (-344, 592), (-202, 77)]` |
-| **6-bit** | `31` | `[0.008975, 0.015418, 0.016855]` | `[(-275, 268), (-84, 145), (-49, 19)]` |
-| **4-bit** | `7` | `[0.039746, 0.068279, 0.074643]` | `[(-62, 60), (-19, 33), (-11, 4)]` |
-| **3-bit** | `3` | `[0.092740, 0.159317, 0.174168]` | `[(-27, 26), (-8, 14), (-5, 2)]` |
-| **2-bit** | `1` | `[0.278221, 0.477950, 0.522503]` | `[(-9, 9), (-3, 5), (-2, 1)]` |
+| **8-bit** | `127` | `[0.002437, 0.003729, 0.004248]` | `[(-1087, 1260), (-297, 508), (-173, 48)]` |
+| **6-bit** | `31` | `[0.009985, 0.015278, 0.017402]` | `[(-265, 308), (-72, 124), (-42, 12)]` |
+| **4-bit** | `7` | `[0.044219, 0.067659, 0.077066]` | `[(-60, 69), (-16, 28), (-10, 3)]` |
+| **3-bit** | `3` | `[0.103177, 0.157871, 0.179821]` | `[(-26, 30), (-7, 12), (-4, 1)]` |
+| **2-bit** | `1` | `[0.309531, 0.473612, 0.539462]` | `[(-9, 10), (-2, 4), (-1, 0)]` |
 
 ---
 
@@ -47,10 +47,10 @@ For each bit width $b \in \{8, 6, 4, 3, 2\}$ (`BITS = [8, 6, 4, 3, 2]`):
 
 | Metric | 8-bit | 6-bit | 4-bit | 3-bit | 2-bit |
 |---|---:|---:|---:|---:|---:|
-| **Test accuracy** | `0.900` | `0.900` | `0.900` | `0.883` | `0.467` |
-| **Correct predictions** | `108/120` | `108/120` | `108/120` | `106/120` | `56/120` |
-| **Float prediction agreement** | `119/120 (99.2%)` | `119/120 (99.2%)` | `119/120 (99.2%)` | `113/120 (94.2%)` | `56/120 (46.7%)` |
-| **Accuracy change vs float (`0.900`)** | `+0.000` | `+0.000` | `+0.000` | `-0.017` | `-0.433` |
+| **Test accuracy** | `0.900` | `0.892` | `0.892` | `0.875` | `0.325` |
+| **Correct predictions** | `108/120` | `107/120` | `107/120` | `105/120` | `39/120` |
+| **Float prediction agreement** | `120/120 (100%)` | `119/120 (99.2%)` | `119/120 (99.2%)` | `113/120 (94.2%)` | `42/120 (35.0%)` |
+| **Accuracy change vs float (`0.900`)** | `+0.000` | `-0.008` | `-0.008` | `-0.025` | `-0.575` |
 | **Theoretical weight storage** | `40,640 B` | `30,480 B` | `20,320 B` | `15,240 B` | `10,160 B` |
 | **Actual NumPy weight storage (`int8`)** | `40,640 B` | `40,640 B` | `40,640 B` | `40,640 B` | `40,640 B` |
 
@@ -58,12 +58,22 @@ For each bit width $b \in \{8, 6, 4, 3, 2\}$ (`BITS = [8, 6, 4, 3, 2]`):
 
 | Gesture | 8-bit | 6-bit | 4-bit | 3-bit | 2-bit |
 |---|---:|---:|---:|---:|---:|
-| `idle` | `1.00` | `1.00` | `1.00` | `1.00` | `0.15` |
-| `wave` | `1.00` | `1.00` | `1.00` | `1.00` | `0.95` |
-| `circle` | `1.00` | `1.00` | `1.00` | `0.95` | `0.70` |
-| `shake` | `0.70` | `0.70` | `0.70` | `0.75` | `0.15` |
-| `knock` | `0.70` | `0.70` | `0.70` | `0.60` | `0.75` |
-| `tilt` | `1.00` | `1.00` | `1.00` | `1.00` | `0.10` |
+| `idle` | `1.00` | `1.00` | `1.00` | `0.90` | `0.05` |
+| `wave` | `1.00` | `1.00` | `1.00` | `1.00` | `1.00` |
+| `circle` | `1.00` | `1.00` | `1.00` | `1.00` | `0.35` |
+| `shake` | `0.65` | `0.65` | `0.65` | `0.65` | `0.05` |
+| `knock` | `0.75` | `0.70` | `0.70` | `0.70` | `0.50` |
+| `tilt` | `1.00` | `1.00` | `1.00` | `1.00` | `0.00` |
+
+### Board Accuracy for Deployed PTQ Models
+
+These are board accuracy results by kernel from the saved result files. The C-kernel results match the notebook evaluation for both deployed PTQ models; ANSI/SIMD differ for PTQ2.
+
+| Model | C | ANSI | SIMD |
+|---|---:|---:|---:|
+| `Float` | `0.900` | — | — |
+| `PTQ8` | `0.900` | `0.900` | `0.900` |
+| `PTQ2` | `0.325` | `0.3083` | `0.3083` |
 
 ---
 
@@ -85,14 +95,14 @@ For each bit width $b \in \{8, 6, 4, 3, 2\}$ (`BITS = [8, 6, 4, 3, 2]`):
 ## F. Visualisation Analysis
 
 1. [task4_ptq_tradeoff.png](../plots/task4_ptq_tradeoff.png):
-   - Shows flat accuracy (`0.900`) from 8-bit down to 4-bit (`20,320 B` theoretical), a slight drop at 3-bit (`0.883`), and a sharp cliff at 2-bit (`0.467`).
-   - Contrasts linear theoretical packing savings (`40.0 KiB → 9.9 KiB`) against flat `int8` container size (`39.7 KiB`).
+   - Shows `0.900` at 8-bit, `0.892` at 6- and 4-bit, `0.875` at 3-bit, and a drop to `0.325` at 2-bit.
+   - The x-axis maps each weight width to its theoretical packed storage; actual NumPy/embedded storage remains `40,640 B` for each integer model.
 2. [task4_per_class_acc.png](../plots/task4_per_class_acc.png):
-   - Shows `8`, `6`, and `4`-bit bars are identical per class; at `3`-bit `circle` and `knock` dip slightly; at `2`-bit `idle` (`0.15`), `shake` (`0.15`), and `tilt` (`0.10`) collapse severely.
+   - Shows the per-class accuracy values in the table above, including the 2-bit collapse for `idle` (`0.05`), `shake` (`0.05`), and `tilt` (`0.00`).
 
 ---
 
 ## G. Trade-Off Analysis & Limitations
 
-- **Size vs Accuracy:** PTQ preserves full `0.900` accuracy down to **4-bit** (`2×` theoretical compression over `int8`, `8×` over `float32`). At **3-bit**, accuracy drops by `-0.017` (`0.883`). At **2-bit** (`qmax = 1`, ternary `{-1, 0, +1}`), naive post-training rounding destroys subtle amplitude/DC distinctions, collapsing accuracy to `0.467` (`-0.433`).
+- **Size vs Accuracy:** PTQ preserves full `0.900` accuracy at **8-bit**. Accuracy is `0.892` at 6- and 4-bit, `0.875` at 3-bit, and `0.325` at **2-bit** (`qmax = 1`, ternary `{-1, 0, +1}`), a `-0.575` change from the float baseline.
 - **Simulation Limitations:** NumPy stores sub-8-bit `Wq` in `int8` containers without bit-packing; embedded `mlp.h` also uses unpacked `int8_t` arrays (no bit-unpacking overhead at runtime).

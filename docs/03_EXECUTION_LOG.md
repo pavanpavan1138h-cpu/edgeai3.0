@@ -2,6 +2,8 @@
 
 Chronological log of all setup commands, verification runs, and notebook operations.
 
+> **Historical entries:** Earlier PTQ/QAT measurements below record the initial experiment run. The latest saved notebook, result files, and current summaries in `docs/07_TASK3_QUANTISER.md` through `docs/09_TASK5_QAT_EXPERIMENTS.md` contain the final metrics.
+
 ---
 
 ## Stage 0: Project Setup & Verification

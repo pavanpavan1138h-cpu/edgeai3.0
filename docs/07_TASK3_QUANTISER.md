@@ -18,13 +18,13 @@
 
 | Layer | Shape | `W` Min / Max (`float32`) | `max \|W\|` | `w_scale = max\|W\| / 127` | `Wq` Range (`int8`) | Max Recon Error `max\|W - Wq*s\|` |
 |---|---|---|---|---|---|---|
-| **Layer 0** | `(64, 600)` | `-0.275299` / `0.278221` | `0.278221` | `0.00219071` | `[-126, 127]` | `0.00109535` ($\approx s/2$) |
-| **Layer 1** | `(32, 64)` | `-0.458542` / `0.477950` | `0.477950` | `0.00376338` | `[-122, 127]` | `0.00188028` ($\approx s/2$) |
-| **Layer 2** | `(6, 32)` | `-0.522503` / `0.377218` | `0.522503` | `0.00411419` | `[-127, 92]` | `0.00204368` ($\approx s/2$) |
+| **Layer 0** | `(64, 600)` | `-0.309531` / `0.286378` | `0.309531` | `0.00243725` | `[-127, 118]` | `0.00121859` ($\approx s/2$) |
+| **Layer 1** | `(32, 64)` | `-0.440215` / `0.473612` | `0.473612` | `0.00372923` | `[-118, 127]` | `0.00186437` ($\approx s/2$) |
+| **Layer 2** | `(6, 32)` | `-0.539462` / `0.361136` | `0.539462` | `0.00424773` | `[-127, 85]` | `0.00209805` ($\approx s/2$) |
 
 - **Substituted Example (Layer 0, 8-bit):**
-  $$q_{\max} = 2^{8-1} - 1 = 127, \quad w_{\text{scale},0} = \frac{0.278221}{127} = 0.00219071$$
-  Theoretical maximum rounding error is $w_{\text{scale},0} / 2 = 0.001095357$; measured maximum error is `0.001095354`.
+  $$q_{\max} = 2^{8-1} - 1 = 127, \quad w_{\text{scale},0} = \frac{0.309531}{127} = 0.00243725$$
+  Theoretical maximum rounding error is $w_{\text{scale},0} / 2 \approx 0.00121863$; measured maximum error is `0.00121859`.
 - **2-Bit Check (Layer 0, `qmax = 1`):** `np.unique(Wq)` = `[-1, 0, 1]`.
 
 ---
@@ -34,8 +34,8 @@
 - **Calibration Set:** `CAL = X[np.random.default_rng(0).choice(len(X), 300, replace=False)]` (`300` training windows; held-out test data `Xt` is never used).
 - **Method:** Run `float_forward`-equivalent pass without `Dropout`, recording `max(|A|)` entering each layer:
   1. **Entering Layer 0 (`act_max[0]`):** `max(|CAL|) = 8.98` (`8.975456`) $\rightarrow$ `in_scale_0 = 8.975456 / 127 = 0.07067288`
-  2. **Entering Layer 1 (`act_max[1]`):** `max(ReLU(CAL @ W0.T + b0)) = 23.08` (`23.078261`) $\rightarrow$ `in_scale_1 = 23.078261 / 127 = 0.18171859`
-  3. **Entering Layer 2 (`act_max[2]`):** `max(ReLU(A1 @ W1.T + b1)) = 33.38` (`33.383873`) $\rightarrow$ `in_scale_2 = 33.383873 / 127 = 0.26286514`
+  2. **Entering Layer 1 (`act_max[1]`):** `max(ReLU(CAL @ W0.T + b0)) = 24.94` (`24.941561`) $\rightarrow$ `in_scale_1 = 24.941561 / 127 = 0.19639023`
+  3. **Entering Layer 2 (`act_max[2]`):** `max(ReLU(A1 @ W1.T + b1)) = 36.72` (`36.720936`) $\rightarrow$ `in_scale_2 = 36.720936 / 127 = 0.28914126`
 
 ---
 
@@ -49,12 +49,12 @@ $$\text{bias\_scale}_i = \text{in\_scale}_i \times w_{\text{scale},i}, \qquad b_
 
 | Layer | `b` Min / Max (`float32`) | `in_scale` | `w_scale` | `bias_scale = in_scale * w_scale` | `bq` Range (`int32`) |
 |---|---|---|---|---|---|
-| **Layer 0** | `-0.174553` / `0.169940` | `0.07067288` | `0.00219071` | `0.0001548241` | `[-1127, 1098]` |
-| **Layer 1** | `-0.235066` / `0.404851` | `0.18171859` | `0.00376338` | `0.0006838764` | `[-344, 592]` |
-| **Layer 2** | `-0.218395` / `0.083043` | `0.26286514` | `0.00411419` | `0.0010814782` | `[-202, 77]` |
+| **Layer 0** | `-0.187227` / `0.217063` | `0.07067288` | `0.00243725` | `0.0001722476` | `[-1087, 1260]` |
+| **Layer 1** | `-0.217371` / `0.371978` | `0.19639023` | `0.00372923` | `0.0007323843` | `[-297, 508]` |
+| **Layer 2** | `-0.212673` / `0.059182` | `0.28914126` | `0.00424773` | `0.0012281939` | `[-173, 48]` |
 
-- **Substituted Example (Layer 0 max bias `0.169940`):**
-  $$b_{q,0} = \left\lfloor \frac{0.169940}{0.07067288 \times 0.00219071} + 0.5 \right\rfloor = \left\lfloor \frac{0.169940}{0.0001548241} + 0.5 \right\rfloor = 1098$$
+- **Substituted Example (Layer 0 max bias `0.217063`):**
+  $$b_{q,0} = \left\lfloor \frac{0.217063}{0.07067288 \times 0.00243725} + 0.5 \right\rfloor = \left\lfloor \frac{0.217063}{0.0001722476} + 0.5 \right\rfloor = 1260$$
 
 ---
 
@@ -64,9 +64,9 @@ $$\text{bias\_scale}_i = \text{in\_scale}_i \times w_{\text{scale},i}, \qquad b_
 2. **Integer MAC + Bias (`int32`):** Cast `A` and `Wq` to `int32` **before** multiplying (`acc = A @ Wq.T + bq`) to prevent `int8` overflow.
 3. **Hidden Layer Requantisation + ReLU (`float32` multiplier):**
    $$M_i = \text{float32}\!\left(\frac{\text{in\_scale}_i \cdot w_{\text{scale},i}}{\text{in\_scale}_{i+1}}\right), \qquad a_{i+1} = \text{clip}\!\left(\left\lfloor \text{acc} \cdot M_i + 0.5 \right\rfloor,\ 0,\ 127\right) \in \text{int8}$$
-   - Layer 0 (`(120, 600) → (120, 64)`): `int32 acc [-143838, 147323]`, `M_0 = 0.00085200` $\rightarrow$ `int8 act [0, 126]`
-   - Layer 1 (`(120, 64) → (120, 32)`): `int32 acc [-23524, 42927]`, `M_1 = 0.00260162` $\rightarrow$ `int8 act [0, 112]`
-4. **Output Layer (`(120, 32) → (120, 6)`):** `int32 acc [-42244, 49314]`, `OUT_SCALE = 0.00108148` (`float32`), returning `scores = acc * OUT_SCALE` (`float32`, no ReLU).
+   - Layer 0 (`(120, 600) → (120, 64)`): `int32 acc [-133840, 115809]`, `M_0 = 0.00087707` $\rightarrow$ `int8 act [0, 102]`
+   - Layer 1 (`(120, 64) → (120, 32)`): `int32 acc [-24752, 40969]`, `M_1 = 0.00253296` $\rightarrow$ `int8 act [0, 104]`
+4. **Output Layer (`(120, 32) → (120, 6)`):** `int32 acc [-40764, 46228]`, `OUT_SCALE = 0.00122819` (`float32`), returning `scores = acc * OUT_SCALE` (`float32`, no ReLU).
 
 ---
 
@@ -76,7 +76,7 @@ $$\text{bias\_scale}_i = \text{in\_scale}_i \times w_{\text{scale},i}, \qquad b_
 |---|---|
 | **Float Baseline (`FLOAT_ACC`)** | `0.900` (`108 / 120`) |
 | **8-bit Integer PTQ (`PTQ8`)** | **`0.900`** (`108 / 120`) |
-| **Float vs PTQ8 Prediction Agreement** | **`99.2%`** (`119 / 120` windows) |
+| **Float vs PTQ8 Prediction Agreement** | **`100%`** (`120 / 120` windows) |
 | **Output Shape & Finiteness** | `(120, 6)`, all finite (`True`) |
 
 ### Correspondence with `doorbell_gesture/mlp.h`
@@ -84,6 +84,5 @@ $$\text{bias\_scale}_i = \text{in\_scale}_i \times w_{\text{scale},i}, \qquad b_
 - **`K_ANSI` / `K_SIMD` (ESP-NN, Task 8):** `mlpBegin()` converts `REQUANT[l]` into a fixed-point `(qMult[l], qShift[l])` pair via `frexp`/`llround`, which can introduce tiny 1-ULP rounding differences near tie boundaries compared to `float32` `REQUANT[l]`.
 
 ### Observations & Limitations
-- Symmetric per-tensor 8-bit PTQ achieves **zero accuracy loss** (`0.900` vs `0.900`) and `99.2%` (`119/120`) prediction agreement with the float model.
-- One window flips class between float and PTQ8 due to small quantisation noise near a decision boundary.
-- Post-ReLU activations are non-negative (`[0, 126]`, `[0, 112]`), so symmetric `[-127, 127]` leaves negative codes unused (effectively 7-bit resolution for hidden activations).
+- Symmetric per-tensor 8-bit PTQ achieves **zero accuracy loss** (`0.900` vs `0.900`) and `100%` (`120/120`) prediction agreement with the float model in the latest saved run.
+- Post-ReLU activations are non-negative (`[0, 102]`, `[0, 104]`), so symmetric `[-127, 127]` leaves negative codes unused (effectively 7-bit resolution for hidden activations).
