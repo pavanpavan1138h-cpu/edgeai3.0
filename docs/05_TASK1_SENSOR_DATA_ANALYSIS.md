@@ -65,7 +65,7 @@ The dataset is **perfectly balanced** across all 6 gesture classes in both train
 1. **`idle`:** Accelerometer channels remain nearly flat (`az ≈ +0.9 g`, `ax ≈ -0.1 g`, `ay ≈ -0.45 g` due to static hand orientation) with small tremor/noise; gyroscope stays near `0` (within roughly `-3` to `+9 deg/s` due to bias + tremor).
 2. **`wave`:** Smooth, localized oscillation around `t ≈ 0.8–1.6 s` (~2 cycles) with `~±0.5 g` accelerometer swing and `~±100 deg/s` gyroscope swing.
 3. **`circle`:** Smooth, lower-amplitude sinusoidal waves (`~0.25–0.3 g` accel, `~15–20 deg/s` gyro) with `x` and `y` channels ~90° out of phase over `t ≈ 0.3–1.7 s`.
-4. **`shake`:** High-frequency, sustained periodic oscillation spanning almost the entire 2 s window (~6–7 cycles), reaching the largest magnitudes (`+2.7 g` / `-1.6 g` accel, `±180 deg/s` gyro).
+4. **`shake`:** High-frequency, sustained periodic oscillation spanning almost the entire 2 s window (~8 cycles), reaching the largest magnitudes (`+2.7 g` / `-1.6 g` accel, `±180 deg/s` gyro).
 5. **`knock`:** Discrete, sharp damped-ringing impulses (3 knocks between `t ≈ 0.4–0.9 s` in the plotted sample) separated by flat baseline intervals, rather than continuous oscillation.
 6. **`tilt`:** Non-periodic, smooth DC step transition (`t ≈ 0.4–1.2 s`) where the gravity projection shifts permanently across axes (`az` drops from `+0.8 g` to `-0.45 g`, `ax` rises from `+0.55 g` to `+0.9 g`) accompanied by a single bell-shaped angular-rate pulse (`~+120 deg/s` on `gy`).
 7. **Why accelerometer is never zero even for `idle`:** The accelerometer always senses Earth's `1 g` gravitational vector projected onto the sensor's 3D orientation (`||a|| ≈ 1 g`), plus small static bias and physiological tremor.

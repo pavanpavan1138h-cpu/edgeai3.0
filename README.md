@@ -171,3 +171,23 @@ what the straight-through estimator does, why cold runs are slower, and what SIM
 | `cold=1 needs PSRAM` | Set Tools > PSRAM: OPI PSRAM and upload again. |
 | The board and your `int_forward` disagree with kernel `c` | Did you upload after exporting? Does `INFO` show the model you think? Did you re-run training after measuring? |
 | PyTorch will not install | Use Colab for the notebook. Only the board steps need your laptop. |
+
+
+---
+
+## 6. Team 3 (Phoenix) – Completed Results & Repository Summary
+
+- **Team:** 3 – Phoenix (`Pavan R`, `Shreyank D K`, `Adarsh K R`, `Ankitha A`)
+- **Environment:** Local `.venv` (`Python 3.11.15`, kernel `Python 3.11 (.venv - Edge AI A3&4)`)
+- **Additional Folders:**
+  - `docs/` — Stage 0–9 technical documentation, parameter register, execution log, and progress tracker (`00`–`09`, `PHASE1_PROGRESS.md`).
+  - `plots/` — Generated notebook figures (`gestures.png`, `task2_float_cm.png`, `task4_ptq_tradeoff.png`, `task4_per_class_acc.png`, `ptq_vs_qat.png`, `task5_per_class_ptq_vs_qat.png`, `task5_qat2_cm.png`, `placement.png`, `verdict.png`).
+
+### Final Model Comparison (Task 9 Verdict, ESP32-S3-DevKitC-1 N16R8)
+
+| Model | Weight Bits | Stored Bytes | Packed Model Bytes | Board Acc (`c`) | Best Latency (`us`) | Best Placement + Kernel |
+|---|---:|---:|---:|---:|---:|---|
+| `float` | `32` | `162,968` | `162,968` | `0.900` | `2241.5` | `sram + c` |
+| `ptq8` | `8` | `41,048` | `41,048` | `0.900` | `634.9` | `sram + simd` |
+| `ptq2` | `2` | `41,048` | `10,568` | `0.325` | `634.9` | `sram + simd` |
+| `qat2` | `2` | `41,048` | `10,568` | `0.858` *(ANSI/SIMD: `0.875`)* | `634.8` | `sram + simd` |

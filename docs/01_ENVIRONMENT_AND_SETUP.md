@@ -58,10 +58,10 @@ All five required packages from `README.md` (`numpy`, `pyserial`, `matplotlib`, 
 |---|---|---|
 | **Arduino IDE** | **INSTALLED** | `/Applications/Arduino IDE.app` found |
 | **`esp32` by Espressif Systems 3.x** | **INSTALLED** | `~/Library/Arduino15/packages/esp32/hardware/esp32/3.3.13` |
-| **Board: ESP32S3 Dev Module** | **PENDING** | Selected in Arduino IDE Tools menu at upload time (Task 6) |
-| **USB CDC On Boot: Enabled** | **PENDING** | Selected in Arduino IDE Tools menu at upload time (Task 6) |
-| **PSRAM: OPI PSRAM** | **PENDING** | Selected in Arduino IDE Tools menu at upload time (Task 6) |
-| **ESP32-S3 USB Serial Port** | **PENDING** | Board not currently connected (`/dev/cu.*` shows only Bluetooth/debug-console) |
+| **Board: ESP32S3 Dev Module** | **COMPLETED** | Configured in Arduino IDE Tools menu and used to flash `float`, `ptq8`, `ptq2`, `qat2` (Task 6) |
+| **USB CDC On Boot: Enabled** | **COMPLETED** | Enabled for USB CDC serial communication (`921600` baud) |
+| **PSRAM: OPI PSRAM** | **COMPLETED** | Enabled (`8 MB` OPI PSRAM verified via `INFO` and `PLACE psram` / `cold=1` benchmarks) |
+| **ESP32-S3 USB Serial Port** | **COMPLETED** | Board connected and benchmarked via `scripts/run_on_board.py`; outputs saved in `results/results_*.json` |
 
 ---
 

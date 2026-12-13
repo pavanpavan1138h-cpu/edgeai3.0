@@ -45,7 +45,7 @@ In layer $i$, the integer matrix-multiply accumulator computes:
 $$\text{acc} = b_{q,i} + \sum_k W_{q,i}[k] \cdot A_{q,i}[k]$$
 Each product $W_{q,i} \cdot A_{q,i}$ is in units of $\text{in\_scale}_i \cdot w_{\text{scale},i}$. Therefore, the bias must be quantised using:
 $$\text{bias\_scale}_i = \text{in\_scale}_i \times w_{\text{scale},i}, \qquad b_{q,i} = \left\lfloor \frac{b_i}{\text{bias\_scale}_i} + 0.5 \right\rfloor \in \text{int32}$$
-- **Why `int32`:** Product sums over up to `600` `int8 × int8` terms can reach $\pm 600 \times 127^2 \approx \pm 9.68 \times 10^6$ (far exceeding `int8` and `int16`), and $\text{bias\_scale}_i$ is small (`~1.5e-4`), so $b_q$ needs `int32` dynamic range.
+- **Why `int32`:** Product sums over up to `600` `int8 × int8` terms can reach $\pm 600 \times 127^2 \approx \pm 9.68 \times 10^6$ (far exceeding `int8` and `int16`), and $\text{bias\_scale}_i$ is small (`~1.7e-4`), so $b_q$ needs `int32` dynamic range.
 
 | Layer | `b` Min / Max (`float32`) | `in_scale` | `w_scale` | `bias_scale = in_scale * w_scale` | `bq` Range (`int32`) |
 |---|---|---|---|---|---|

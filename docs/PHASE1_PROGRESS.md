@@ -27,7 +27,7 @@ Checklist for all six Phase 1 stages. Each stage tracks **Implementation**, **Ex
 ## Stage 2: Task 2 – Float Model
 - [x] **Implementation:** Preserved exact `MLP` (`600 → 64 → 32 → 6`), per-channel `MU`/`SD` normalisation, and `train(epochs=60, lr=1e-3, seed=3)` in Cell 7; added Cell 8 for layer-wise parameter verification, train/test loss & accuracy, and confusion matrix (`task2_float_cm.png`).
 - [x] **Execution:** Restarted fresh `edge_ai_assignment3_4` kernel and executed Cells 0–8 in `4.36 s`, saving outputs to `doorbell_gesture.ipynb`.
-- [x] **Verification:** Confirmed `40,742` parameters (`162,968` bytes `float32`), train acc `1.0000` (loss `0.0042`), test acc `FLOAT_ACC = 0.900` (`108/120`, loss `0.4069`), and visually verified `task2_float_cm.png`.
+- [x] **Verification:** Confirmed `40,742` parameters (`162,968` bytes `float32`), train acc `1.0000` (loss `0.0033`), test acc `FLOAT_ACC = 0.900` (`108/120`, loss `0.5551`), and visually verified `task2_float_cm.png`.
 - [x] **Documentation:** Created `06_TASK2_FLOAT_MODEL.md` and updated `00_PROJECT_OVERVIEW.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
 - [x] **Understanding:** Explained per-channel training-only normalisation, layer-wise parameter calculations, and why `shake`/`knock` account for all 12 test misclassifications in the flattened MLP.
 
@@ -57,3 +57,39 @@ Checklist for all six Phase 1 stages. Each stage tracks **Implementation**, **Ex
 - [x] **Verification:** Confirmed STE forward & gradient `[1, 1, 1, 1]`, QAT accuracies `{8: 0.917, 6: 0.917, 4: 0.917, 3: 0.908, 2: 0.858}`, and refreshed `ptq_vs_qat.png`, `task5_per_class_ptq_vs_qat.png`, and `task5_qat2_cm.png` from the saved notebook cells.
 - [x] **Documentation:** Created `09_TASK5_QAT_EXPERIMENTS.md` and updated `00_PROJECT_OVERVIEW.md`, `02_PARAMETER_REGISTER.md`, `03_EXECUTION_LOG.md`, `04_ISSUES_AND_RESOLUTIONS.md`, and `PHASE1_PROGRESS.md`.
 - [x] **Understanding:** Explained how `x + (q - x).detach()` outputs `q` in the forward pass while passing unit gradients `dy/dx = 1` in the backward pass so ternary `{-1, 0, +1}` weights adapt to quantisation noise.
+
+---
+
+## Stage 6: Task 6 – On-Board Deployment
+- [x] **Implementation:** Exported `model_float.npz`, `model_ptq8.npz`, `model_ptq2.npz`, and `model_qat2.npz` to `checkpoints/` and converted each to `doorbell_gesture/model.h` via `scripts/export_model.py`.
+- [x] **Execution:** Flashed each model to ESP32-S3-DevKitC-1 N16R8 and ran `scripts/run_on_board.py --team 3`, saving `results/results_*.json`.
+- [x] **Verification:** Verified `120/120` laptop-vs-board `c`-kernel agreement for all four models (`float`: `0.900`, `ptq8`: `0.900`, `ptq2`: `0.325`, `qat2`: `0.858`).
+- [x] **Documentation:** Notebook Task 6 outputs saved and `00_PROJECT_OVERVIEW.md` / `PHASE1_PROGRESS.md` updated.
+- [x] **Understanding:** Confirmed `int_forward` in NumPy reproduces `mlp.h` plain-C integer arithmetic bit-for-bit.
+
+---
+
+## Stage 7: Task 7 – Memory Placement (Flash, SRAM, PSRAM)
+- [x] **Implementation:** Executed `PLACE flash|sram|psram` warm (`n=200`) and cold (`n=100`) benchmarks via `scripts/run_on_board.py`.
+- [x] **Execution:** Collected all placement timings across `float`, `ptq8`, `ptq2`, and `qat2` and generated `plots/placement.png`.
+- [x] **Verification:** Confirmed all models fit in internal SRAM (`place_errors: {}`) and recorded SRAM as fastest (`2241.5 us` for `float`, `~3263 us` for `int8` `c`-kernel).
+- [x] **Documentation:** Notebook Task 7 table/plot saved and `00_PROJECT_OVERVIEW.md` / `PHASE1_PROGRESS.md` updated.
+- [x] **Understanding:** Explained memory hierarchy latency differences between Flash, internal SRAM, and external OPI PSRAM.
+
+---
+
+## Stage 8: Task 8 – Faster Maths (ESP-NN Kernels)
+- [x] **Implementation:** Benchmarked `c`, `ansi`, and `simd` kernels on `ptq8`, `ptq2`, and `qat2`.
+- [x] **Execution:** Recorded warm SRAM latencies and prediction agreement in `results/results_*.json` and notebook Cell 35.
+- [x] **Verification:** Confirmed `5.14×` SIMD speed-up (`3263.3 us → 634.9 us` for `ptq8`) and observed `120/120` agreement on `ptq8`, `113/120` on `ptq2`, and `115/120` on `qat2` (`0.858 → 0.875`).
+- [x] **Documentation:** Notebook Task 8 outputs saved and `00_PROJECT_OVERVIEW.md` / `PHASE1_PROGRESS.md` updated.
+- [x] **Understanding:** Explained why ESP-NN fixed-point `(qMult, qShift)` requantisation can flip borderline predictions compared to `float32` `REQUANT`.
+
+---
+
+## Stage 9: Task 9 – The Verdict
+- [x] **Implementation:** Consolidated size, latency, and accuracy across `float`, `ptq8`, `ptq2`, and `qat2` in Cell 38.
+- [x] **Execution:** Generated `plots/verdict.png` and summary comparison table.
+- [x] **Verification:** Verified final metrics (`float`: `0.900` / `2241.5 us`; `ptq8`: `0.900` / `634.9 us`; `ptq2`: `0.325` / `634.9 us`; `qat2`: `0.858` / `634.8 us`).
+- [x] **Documentation:** Updated `00_PROJECT_OVERVIEW.md`, `PHASE1_PROGRESS.md`, and `README.md`.
+- [x] **Understanding:** Selected `ptq8` (`sram + simd`) for deployment based on zero accuracy loss (`0.900`), fastest latency (`634.9 us`), and `41,048 B` footprint.
