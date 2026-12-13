@@ -13,7 +13,7 @@ In Task 4, Post-Training Quantisation (PTQ) reached `0.325` at 2-bit weights ver
 Implemented in `fake_quant(x, maxabs, bits)` (Cell 24 of [doorbell_gesture.ipynb](../doorbell_gesture.ipynb)):
 
 1. **Quantisation Range & Scale:**
-   $$q_{\max} = 2^{\text{bits}-1} - 1, \qquad s = \frac{\max(\text{maxabs},\ 10^{-8})}{q_{\max}}$$
+   $$q_{\max} = 2^{\text{bits}-1} - 1, \qquad s = \frac{\text{maxabs}}{q_{\max}} \quad (\text{or } 1.0 \text{ if } s = 0)$$
 2. **Rounding, Clipping & Dequantisation (Forward Pass):**
    $$q = \text{clamp}\!\left(\left\lfloor \frac{x}{s} + 0.5 \right\rfloor,\ -q_{\max},\ +q_{\max}\right) \cdot s$$
    Note: Uses `torch.floor(x / scale + 0.5)` to match NumPy (`quantise_tensor`) and C (`mlp.h`) rounding.

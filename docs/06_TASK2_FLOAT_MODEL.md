@@ -55,9 +55,9 @@ $$\text{Params}_l = (\text{in}_l \times \text{out}_l) + \text{out}_l$$
 
 | Metric | Measured Value | Notes |
 |---|---|---|
-| **Final Training Loss** | `0.0042` | Cross-entropy on `X` (`600` windows) |
+| **Final Training Loss** | `0.0033` | Cross-entropy on `X` (`600` windows) |
 | **Final Training Accuracy** | `1.0000` (`600 / 600`) | Complete fit on training split |
-| **Held-Out Test Loss** | `0.4069` | Cross-entropy on `Xt` (`120` windows) |
+| **Held-Out Test Loss** | `0.5551` | Cross-entropy on `Xt` (`120` windows) |
 | **Held-Out Test Accuracy (`FLOAT_ACC`)** | **`0.900`** (`108 / 120`) | Baseline accuracy for Tasks 3–9 |
 | **Notebook Execution Duration (Cells 0–8)** | `4.36 s` | Fresh kernel end-to-end (Task 1 + Task 2) |
 
@@ -68,8 +68,8 @@ $$\text{Params}_l = (\text{in}_l \times \text{out}_l) + \text{out}_l$$
 | **`idle`** | **20** | 0 | 0 | 0 | 0 | 0 | `1.00` (`20/20`) |
 | **`wave`** | 0 | **20** | 0 | 0 | 0 | 0 | `1.00` (`20/20`) |
 | **`circle`** | 0 | 0 | **20** | 0 | 0 | 0 | `1.00` (`20/20`) |
-| **`shake`** | 0 | 4 | 0 | **14** | 2 | 0 | `0.70` (`14/20`) |
-| **`knock`** | 4 | 2 | 0 | 0 | **14** | 0 | `0.70` (`14/20`) |
+| **`shake`** | 1 | 5 | 0 | **13** | 1 | 0 | `0.65` (`13/20`) |
+| **`knock`** | 4 | 0 | 1 | 0 | **15** | 0 | `0.75` (`15/20`) |
 | **`tilt`** | 0 | 0 | 0 | 0 | 0 | **20** | `1.00` (`20/20`) |
 
 ---
@@ -81,9 +81,9 @@ $$\text{Params}_l = (\text{in}_l \times \text{out}_l) + \text{out}_l$$
 - **What it shows:** `6 × 6` confusion matrix of the baseline `float32` MLP on Team 3's `120` held-out test windows (`FLOAT_ACC = 0.900`).
 - **Observations supported by results:**
   1. `idle`, `wave`, `circle`, and `tilt` achieve `100%` (`20/20`) test accuracy.
-  2. All `12` misclassifications occur in `shake` (`6` errors: `4` predicted `wave`, `2` predicted `knock`) and `knock` (`6` errors: `4` predicted `idle`, `2` predicted `wave`).
+  2. All `12` misclassifications occur in `shake` (`7` errors: `1` predicted `idle`, `5` predicted `wave`, `1` predicted `knock`) and `knock` (`5` errors: `4` predicted `idle`, `1` predicted `circle`).
   3. Because the MLP flattens the `(100, 6)` window into `600` position-dependent features (without shift-invariance), `knock` windows occurring near window boundaries or with smaller amplitude can resemble `idle`, and rapid `shake` windows can overlap in per-timestep feature space with `wave`.
-  4. The gap between training accuracy (`1.0000`, loss `0.0042`) and test accuracy (`0.9000`, loss `0.4069`) reflects mild overfitting on `600` windows despite `Dropout(0.3)`.
+  4. The gap between training accuracy (`1.0000`, loss `0.0033`) and test accuracy (`0.9000`, loss `0.5551`) reflects mild overfitting on `600` windows despite `Dropout(0.3)`.
 
 ---
 
